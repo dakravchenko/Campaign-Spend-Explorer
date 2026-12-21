@@ -15,3 +15,6 @@ npm-debug.log*
 
 # Local environment
 .env
+
+*.csv
+assignment-data.zip

@@ -43,7 +43,7 @@ public final class CsvParser {
         return new ImportResponse(read, read - invalid, invalid);
     }
 
-    private CsvRecordModel parseRow(CSVRecord record) {
+    CsvRecordModel parseRow(CSVRecord record) {
         if (record.size() != HEADER.size()) {
             return null;
         }

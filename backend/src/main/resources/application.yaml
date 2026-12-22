@@ -1,6 +1,11 @@
 spring:
   application:
     name: campaign-spend-explorer
+  security:
+    user:
+      name: admin
+      password: ${APP_ADMIN_PASSWORD}
+      roles: ADMIN  
 
   config:
     import:
@@ -45,3 +50,7 @@ management:
       show-details: when-authorized
       probes:
         enabled: true
+
+logging:
+  level:
+    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE

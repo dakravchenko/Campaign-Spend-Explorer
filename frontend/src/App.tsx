@@ -1,48 +1,51 @@
-import { useEffect, useState } from 'react'
-
-type HealthResponse = {
-  status: string
-  service: string
-}
+import { useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import Button from '@mui/material/Button'
+import Importer from './components/Importer'
+import { login, logout } from './services/authService'
+import Login from './components/Login'
 
 export default function App() {
-  const [health, setHealth] = useState<HealthResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [authenticated, setAuthenticated] = useState(false)
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`API returned ${response.status}`)
-        return response.json() as Promise<HealthResponse>
-      })
-      .then(setHealth)
-      .catch((cause: unknown) => {
-        setError(cause instanceof Error ? cause.message : 'Unknown API error')
-      })
-  }, [])
+  async function signIn(username: string, password: string) {
+    await login(username, password)
+    setAuthenticated(true)
+  }
+
+  function signOut() {
+    logout()
+    setAuthenticated(false)
+  }
 
   return (
-    <main className="container">
-      <div className="eyebrow">FULL-STACK STARTER</div>
-      <h1>Spring Boot + React</h1>
-      <p className="intro">
-        Your React 19 and TypeScript frontend is connected to a Spring Boot API
-        backed by PostgreSQL.
-      </p>
+    <BrowserRouter>
+      {authenticated && (
+        <Button
+          onClick={signOut}
+          sx={{ position: 'absolute', right: '4%', top: 14, color: 'white' }}
+        >
+          Sign out
+        </Button>
+      )}
 
-      <section className="status-card">
-        <div>
-          <div className="label">BACKEND API</div>
-          <div className="status">
-            <span className={`dot ${health ? 'online' : error ? 'offline' : ''}`} />
-            {health ? `Connected · ${health.status}` : error ? 'Connection failed' : 'Checking…'}
-          </div>
-          {error && <p className="error">{error}</p>}
-        </div>
-        <code>GET /api/health</code>
-      </section>
+      <Routes>
+        {authenticated ? (
+          <Route path="/importer" element={<Importer />} />
+        ) : (
+          <Route path="/login" element={<Login onLogin={signIn} />} />
+        )}
 
-      <footer>React 19 · TypeScript · Spring Boot 4.1 · PostgreSQL 17</footer>
-    </main>
+        <Route
+          path="*"
+          element={
+            <Navigate
+              to={authenticated ? '/importer' : '/login'}
+              replace
+            />
+          }
+        />
+      </Routes>
+    </BrowserRouter>
   )
 }

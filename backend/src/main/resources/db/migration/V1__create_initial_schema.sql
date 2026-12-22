@@ -14,7 +14,7 @@ CREATE TABLE campaign_spend (
     spend_date DATE NOT NULL,
     channel_id BIGINT NOT NULL REFERENCES channels (id),
     campaign TEXT NOT NULL CHECK (campaign != '' AND campaign = btrim(campaign)),
-    spend_cents BIGINT NOT NULL CHECK (spend_cents >= 0)
+    spend_cents BIGINT NOT NULL CHECK (spend_cents >= 0),
     impressions BIGINT NOT NULL CHECK (impressions >= 0),
 
     CONSTRAINT uq_campaign_spend_business_key
@@ -32,7 +32,7 @@ CREATE TABLE imports (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     started_at TIMESTAMPTZ,
     finished_at TIMESTAMPTZ,
-    error_message TEXT,
+    error_message TEXT
 );
 
 CREATE UNIQUE INDEX uq_imports_single_running
